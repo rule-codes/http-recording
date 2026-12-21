@@ -1,4 +1,5 @@
 public import Byte
+public import Cardinal
 public import File_System
 public import HTTP
 public import HTTP_Client
@@ -21,7 +22,7 @@ extension HTTP.Recording {
     ) throws(Error) -> HTTP.Exchange? {
         let key = Self.key(request)
         let tries = try tries(of: key)
-        guard tries > 0 else { return nil }
+        guard tries > .zero else { return nil }
         let file = try answers()[try Self.name(key, try: tries)]
         let bytes: [Byte]
         do throws(File.System.Read.Full.Error) {
@@ -36,13 +37,13 @@ extension HTTP.Recording {
         }
     }
 
-    public func tries(of request: IETF.RFC.`9110`.Message.Request<[Byte]>) throws(Error) -> Swift.Int {
+    public func tries(of request: IETF.RFC.`9110`.Message.Request<[Byte]>) throws(Error) -> Cardinal {
         try tries(of: Self.key(request))
     }
 
     public func keep(_ exchange: HTTP.Exchange) throws(Error) {
         let key = Self.key(exchange.request)
-        let name = try Self.name(key, try: try tries(of: key) + 1)
+        let name = try Self.name(key, try: try tries(of: key) + .one)
         let answers = try answers()
         let manifest = try manifest()
         do throws(File.System.Create.Directory.Error) {
@@ -101,19 +102,19 @@ extension HTTP.Recording {
         return NIST.FIPS.`180`.`4`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
     }
 
-    static func name(_ key: Swift.String, try number: Swift.Int) throws(Error) -> File.Path.Component {
+    static func name(_ key: Swift.String, try number: Cardinal) throws(Error) -> File.Path.Component {
         do throws(File.Path.Component.Error) {
-            return try File.Path.Component(key + "." + Swift.String(number))
+            return try File.Path.Component(key + "." + number.description)
         } catch {
             throw .write
         }
     }
 
-    func tries(of key: Swift.String) throws(Error) -> Swift.Int {
+    func tries(of key: Swift.String) throws(Error) -> Cardinal {
         let answers = try answers()
-        var count = 0
+        var count = Cardinal.zero
         while true {
-            let file = answers[try Self.name(key, try: count + 1)]
+            let file = answers[try Self.name(key, try: count + .one)]
             let bytes: [Byte]?
             do throws(File.System.Read.Full.Error) {
                 bytes = try file.read.existing()
@@ -121,7 +122,7 @@ extension HTTP.Recording {
                 throw .read
             }
             guard bytes != nil else { return count }
-            count += 1
+            count += .one
         }
     }
 }
@@ -129,7 +130,7 @@ extension HTTP.Recording {
 extension HTTP.Recording {
     public func keeping(
         _ client: HTTP.Client,
-        tries: Swift.Int = 1,
+        tries: Cardinal = 1,
         accepting accept:
             @escaping @Sendable (
                 IETF.RFC.`9110`.Message.Request<[Byte]>,
@@ -138,7 +139,7 @@ extension HTTP.Recording {
     ) -> HTTP.Client {
         HTTP.Client { [self] request throws(HTTP.Client.Error) in
             let kept: IETF.RFC.`9110`.Message.Response<[Byte]>?
-            var count: Swift.Int
+            var count: Cardinal
             do throws(Error) {
                 kept = try exchange(for: request)?.response
                 count = try self.tries(of: request)
@@ -153,7 +154,7 @@ extension HTTP.Recording {
                 } catch {
                     throw .interrupted
                 }
-                count += 1
+                count += .one
                 if accept(request, response) || count >= tries { return response }
             }
         }
