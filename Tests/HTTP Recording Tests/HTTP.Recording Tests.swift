@@ -9,7 +9,7 @@ import Synchronization
 import Testing
 
 extension HTTP.Recording {
-    @Suite struct Test {}
+    @Suite(.timeLimit(.minutes(1))) struct Test {}
 }
 
 extension HTTP.Recording.Test {
