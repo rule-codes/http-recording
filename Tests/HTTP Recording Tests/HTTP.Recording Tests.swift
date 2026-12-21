@@ -26,6 +26,7 @@ extension HTTP.Recording.Test {
     }
 
     final class Sent: Sendable {
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let targets = Mutex<[String]>([])
     }
 
