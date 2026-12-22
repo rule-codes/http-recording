@@ -17,17 +17,17 @@ extension HTTP.Recording.Test {
         HTTP.Recording(File.Directory(try File.Path.Temporary.unique(prefix: "http-recording-")))
     }
 
-    static func request(_ target: String) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
+    static func request(_ target: Swift.String) -> IETF.RFC.`9110`.Message.Request<[Byte]> {
         IETF.RFC.`9110`.Message.Request(method: .get, target: IETF.RFC.`9110`.Target(unchecked: target))
     }
 
-    static func text(_ response: IETF.RFC.`9110`.Message.Response<[Byte]>) -> String? {
-        response.content.map { String(decoding: $0.map(\.bitPattern), as: UTF8.self) }
+    static func text(_ response: IETF.RFC.`9110`.Message.Response<[Byte]>) -> Swift.String? {
+        response.content.map { Swift.String(decoding: $0.map(\.bitPattern), as: UTF8.self) }
     }
 
     final class Sent: Sendable {
         // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
-        let targets = Mutex<[String]>([])
+        let targets = Mutex<[Swift.String]>([])
     }
 
     static func site(_ sent: Sent, statuses: [Int] = []) throws -> HTTP.Client {
