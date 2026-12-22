@@ -96,4 +96,18 @@ extension HTTP.Recording.Test {
         #expect(sent.targets.withLock { $0 } == ["/one", "/two"])
         #expect(try recording.entries().count == 2)
     }
+
+    @Test func `a request for the whole server with an empty answer of no type is listed as it was sent`() async throws {
+        let recording = try Self.recording()
+        let request = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .options, target: .asterisk)
+        let client = recording.keeping(.answered { _ in IETF.RFC.`9110`.Message.Response(status: IETF.RFC.`9110`.Status(204)) })
+        _ = try await client.send(request)
+        let entry = try #require(try recording.entries().first)
+        #expect(entry.target == .asterisk)
+        #expect(entry.type == nil)
+        #expect(entry.size == .zero)
+        let root = IETF.RFC.`9110`.Message.Request<[Byte]>(method: .options, target: IETF.RFC.`9110`.Target(unchecked: "/"))
+        #expect(try recording.tries(of: request) == .one)
+        #expect(try recording.tries(of: root) == .zero)
+    }
 }

@@ -69,8 +69,12 @@ extension HTTP.Recording.Entry {
 
     var line: Swift.String {
         let type = Self.cell(type?.description ?? "")
-        let target = Self.cell(target.reference ?? "/")
+        let target = Self.cell(Self.reference(target))
         return "\(status.code)\t\(type)\t\(size)\t\(method)\t\(target)\t\(file)\n"
+    }
+
+    static func reference(_ target: IETF.RFC.`9110`.Target) -> Swift.String {
+        target.reference ?? "*"
     }
 
     static func cell(_ text: Swift.String) -> Swift.String {
