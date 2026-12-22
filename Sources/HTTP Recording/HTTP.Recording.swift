@@ -99,7 +99,7 @@ extension HTTP.Recording {
 
     static func key(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>) -> Swift.String {
         let line = request.method.description + " " + Entry.reference(request.target)
-        return NIST.FIPS.`180`.`4`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
+        return NIST.FIPS.`180-4`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
     }
 
     static func name(_ key: Swift.String, try number: Cardinal) throws(Error) -> File.Path.Component {
