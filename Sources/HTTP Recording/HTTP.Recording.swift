@@ -4,7 +4,7 @@ public import File_System
 public import HTTP
 public import HTTP_Client
 public import IETF_RFC_9110
-import NIST_FIPS_180_4
+import NIST_FIPS_180
 
 extension HTTP {
     public struct Recording: Sendable {
@@ -99,7 +99,7 @@ extension HTTP.Recording {
 
     static func key(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>) -> Swift.String {
         let line = request.method.description + " " + Entry.reference(request.target)
-        return NIST.FIPS.`180-4`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
+        return NIST.FIPS.`180`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
     }
 
     static func name(_ key: Swift.String, try number: Cardinal) throws(Error) -> File.Path.Component {
