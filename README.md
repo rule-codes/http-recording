@@ -1,11 +1,32 @@
 # http-recording
 
-Use this package when the exchanges with a site, each request and its answer, should be kept on disk once and read again later without the network: to import from a site as it stood, to rehearse against it, or to resume a long read where it stopped. Start from `HTTP.Recording`, made from the `File.Directory` it keeps its answers in. `recording.keeping(client)` is an `HTTP.Client` of http-client that sends each request over `client` only when the recording lacks a taken answer, and keeps what comes back; `recording.answering` is a client that answers only from the recording. `keep(_:)` keeps an `HTTP.Exchange` of http, and `exchange(for:)` gives the one kept for a request. `entries()` reads the manifest, one `HTTP.Recording.Entry` per try, with its method, target, status, content type and size. The bytes go through `HTTP.Client.Frame` of http-client.
+Keep a site's HTTP exchanges on disk once, and answer from them later without the network
 
-## Laws
+Class: composition.
 
-- A recording keeps an answer for a request's method and target, the target as the request has it, query included, and nothing else of the request. It keeps each try in its own file under `answers/`, named by the lowercase hex SHA-256 of the method, a space and the target, then a dot and the number of the try from 1; a file holds the answer's response frame, its fields included. After each kept answer it appends one line to `manifest.tsv`: the status, the `Content-Type`, the size of the body in bytes, the method, the target and the file name, separated by tabs, with any tab or line end in a value written as a space.
-- `exchange(for:)` gives the latest try, as an `HTTP.Exchange` of http, or nil when none is kept. `tries(of:)` counts the tries kept. `entries()` gives every line of the manifest in order, one per try, and skips a line it cannot read; a recording with no manifest has none.
-- `keeping(_:tries:accepting:)` answers from the recording when it holds an answer `accepting` takes, or holds `tries` tries already. Otherwise it sends the request, keeps the answer, and sends again until `accepting` takes one or `tries` are kept, and gives the last. A client made again over the same folder therefore goes on where the last stopped, and never sends a request again whose answer was taken. An error of the client it wraps is thrown and nothing is kept. A recording that cannot be read or written throws `.interrupted`.
-- `answering` throws `.unreachable` for a request the recording does not hold, and never sends a request.
-- An answer is written atomically and synced before its manifest line is appended. A crash can leave an answer with no line, never a line with no answer.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/http-recording", branch: "main")`
+- `.product(name: "HTTP Recording", package: "http-recording")`
+
+## Products
+
+- `HTTP Recording` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### HTTP_Recording
+
+- `HTTP.Recording` (struct)
+- `HTTP.Recording.Entry` (struct)
+- `HTTP.Recording.Error` (enum)
