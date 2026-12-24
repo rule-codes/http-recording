@@ -57,8 +57,9 @@ extension HTTP.Recording.Entry {
         } catch {
             return nil
         }
+        guard let method = IETF.RFC.`9110`.Method(rawValue: cells[3]) else { return nil }
         self.init(
-            method: IETF.RFC.`9110`.Method(rawValue: cells[3]),
+            method: method,
             target: target,
             status: IETF.RFC.`9110`.Status(status),
             type: cells[1].isEmpty ? nil : IETF.RFC.`9110`.Field.Value(unchecked: cells[1]),
