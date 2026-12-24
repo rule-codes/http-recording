@@ -78,6 +78,7 @@ extension HTTP.Recording.Entry {
     }
 
     static func cell(_ text: Swift.String) -> Swift.String {
-        Swift.String(text.map { $0 == "\t" || $0 == "\n" || $0 == "\r" ? " " : $0 })
+        guard text.utf8.contains(where: { $0 == 0x09 || $0 == 0x0A || $0 == 0x0D }) else { return text }
+        return Swift.String(text.map { $0 == "\t" || $0 == "\n" || $0 == "\r" ? " " : $0 })
     }
 }

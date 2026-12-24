@@ -21,9 +21,10 @@ extension HTTP.Recording {
         for request: IETF.RFC.`9110`.Message.Request<[Byte]>
     ) throws(Error) -> HTTP.Exchange? {
         let key = Self.key(request)
-        let tries = try tries(of: key)
+        let answers = answers()
+        let tries = try Self.tries(of: key, in: answers)
         guard tries > .zero else { return nil }
-        let file = try answers()[try Self.name(key, try: tries)]
+        let file = answers[try Self.name(key, try: tries)]
         let bytes: [Byte]
         do throws(File.System.Read.Full.Error) {
             bytes = try file.read.bytes()
@@ -38,14 +39,14 @@ extension HTTP.Recording {
     }
 
     public func tries(of request: IETF.RFC.`9110`.Message.Request<[Byte]>) throws(Error) -> Cardinal {
-        try tries(of: Self.key(request))
+        try Self.tries(of: Self.key(request), in: answers())
     }
 
     public func keep(_ exchange: HTTP.Exchange) throws(Error) {
         let key = Self.key(exchange.request)
-        let name = try Self.name(key, try: try tries(of: key) + .one)
-        let answers = try answers()
-        let manifest = try manifest()
+        let answers = answers()
+        let name = try Self.name(key, try: try Self.tries(of: key, in: answers) + .one)
+        let manifest = manifest()
         do throws(File.System.Create.Directory.Error) {
             try answers.create.recursive()
         } catch {
@@ -66,7 +67,7 @@ extension HTTP.Recording {
     }
 
     public func entries() throws(Error) -> [Entry] {
-        let manifest = try manifest()
+        let manifest = manifest()
         let bytes: [Byte]?
         do throws(File.System.Read.Full.Error) {
             bytes = try manifest.read.existing()
@@ -81,25 +82,25 @@ extension HTTP.Recording {
 }
 
 extension HTTP.Recording {
-    func answers() throws(Error) -> File.Directory {
-        directory.subdirectory(try Self.component("answers"))
+    static let answersName = File.Path.Component(unchecked: "answers")
+    static let manifestName = File.Path.Component(unchecked: "manifest.tsv")
+
+    func answers() -> File.Directory {
+        directory.subdirectory(Self.answersName)
     }
 
-    func manifest() throws(Error) -> File {
-        directory[try Self.component("manifest.tsv")]
-    }
-
-    static func component(_ name: Swift.String) throws(Error) -> File.Path.Component {
-        do throws(File.Path.Component.Error) {
-            return try File.Path.Component(name)
-        } catch {
-            throw .directory
-        }
+    func manifest() -> File {
+        directory[Self.manifestName]
     }
 
     static func key(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>) -> Swift.String {
-        let line = request.method.description + " " + Entry.reference(request.target)
-        return NIST.FIPS.`180`.SHA256.digest(line.utf8.map { Byte(bitPattern: $0) }).hex
+        let method = request.method.description
+        let target = Entry.reference(request.target)
+        var hasher = NIST.FIPS.`180`.SHA256.Hasher()
+        hasher.update(method.utf8.span.bytes)
+        hasher.update(" ".utf8.span.bytes)
+        hasher.update(target.utf8.span.bytes)
+        return hasher.finalize().hex
     }
 
     static func name(_ key: Swift.String, try number: Cardinal) throws(Error) -> File.Path.Component {
@@ -110,18 +111,17 @@ extension HTTP.Recording {
         }
     }
 
-    func tries(of key: Swift.String) throws(Error) -> Cardinal {
-        let answers = try answers()
+    static func tries(of key: Swift.String, in answers: File.Directory) throws(Error) -> Cardinal {
         var count = Cardinal.zero
         while true {
-            let file = answers[try Self.name(key, try: count + .one)]
-            let bytes: [Byte]?
-            do throws(File.System.Read.Full.Error) {
-                bytes = try file.read.existing()
+            let file = answers[try name(key, try: count + .one)]
+            let exists: Swift.Bool
+            do {
+                exists = try file.stat.existing() != nil
             } catch {
                 throw .read
             }
-            guard bytes != nil else { return count }
+            guard exists else { return count }
             count += .one
         }
     }
