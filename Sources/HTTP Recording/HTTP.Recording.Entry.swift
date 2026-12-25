@@ -2,8 +2,10 @@ public import Cardinal
 public import File_System
 public import HTTP
 public import IETF_RFC_9110
+internal import Product_Macro
 
 extension HTTP.Recording {
+    @Memberwise
     public struct Entry: Sendable, Hashable {
         public let method: IETF.RFC.`9110`.Method
         public let target: IETF.RFC.`9110`.Target
@@ -11,22 +13,6 @@ extension HTTP.Recording {
         public let type: IETF.RFC.`9110`.Field.Value?
         public let size: Cardinal
         public let file: File.Path.Component
-
-        public init(
-            method: IETF.RFC.`9110`.Method,
-            target: IETF.RFC.`9110`.Target,
-            status: IETF.RFC.`9110`.Status,
-            type: IETF.RFC.`9110`.Field.Value?,
-            size: Cardinal,
-            file: File.Path.Component
-        ) {
-            self.method = method
-            self.target = target
-            self.status = status
-            self.type = type
-            self.size = size
-            self.file = file
-        }
     }
 }
 
