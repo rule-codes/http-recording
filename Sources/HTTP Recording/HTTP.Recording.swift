@@ -31,8 +31,8 @@ extension HTTP.Recording {
         } catch {
             throw .read
         }
-        do throws(HTTP.Client.Error) {
-            return HTTP.Exchange(request: request, response: try HTTP.Client.Frame.response(bytes.map(\.bitPattern)))
+        do throws(HTTP.Message.Frame.Error) {
+            return HTTP.Exchange(request: request, response: try HTTP.Message.Frame.response(bytes.map(\.bitPattern)))
         } catch {
             throw .damaged
         }
@@ -52,7 +52,7 @@ extension HTTP.Recording {
         } catch {
             throw .directory
         }
-        let frame = HTTP.Client.Frame.response(exchange.response).map { Byte(bitPattern: $0) }
+        let frame = HTTP.Message.Frame.response(exchange.response).map { Byte(bitPattern: $0) }
         do throws(File.System.Write.Atomic.Error) {
             try answers[name].write.atomic(frame.span, options: .init(durability: .dataOnly))
         } catch {
