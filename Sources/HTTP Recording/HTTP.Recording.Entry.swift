@@ -1,6 +1,7 @@
 public import Cardinal
 public import File_System
 public import HTTP
+import HTTP_Exchange
 public import IETF_RFC_9110
 internal import Product_Macro
 

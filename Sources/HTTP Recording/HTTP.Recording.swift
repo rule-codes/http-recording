@@ -3,6 +3,7 @@ public import Cardinal
 public import File_System
 public import HTTP
 public import HTTP_Client
+public import HTTP_Exchange
 public import IETF_RFC_9110
 import NIST_FIPS_180
 

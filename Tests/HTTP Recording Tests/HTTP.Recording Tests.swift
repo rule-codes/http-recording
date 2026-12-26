@@ -3,6 +3,7 @@ import Cardinal
 import File_System
 import HTTP
 import HTTP_Client
+import HTTP_Exchange
 import HTTP_Recording
 import IETF_RFC_9110
 import Synchronization

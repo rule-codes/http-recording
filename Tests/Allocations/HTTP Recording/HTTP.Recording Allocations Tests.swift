@@ -3,6 +3,7 @@
     import Byte
     import File_System
     import HTTP
+    import HTTP_Exchange
     import HTTP_Client
     import HTTP_Recording
     import IETF_RFC_9110

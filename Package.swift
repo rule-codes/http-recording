@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [.library(name: "HTTP Recording", targets: ["HTTP Recording"])],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/http", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http", branch: "main", traits: ["Exchange"]),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -21,6 +21,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Product Macro", package: "product"),
                 .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Exchange", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Byte", package: "byte"),
@@ -34,6 +35,7 @@ let package = Package(
             dependencies: [
                 .target(name: "HTTP Recording"),
                 .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Exchange", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Byte", package: "byte"),
