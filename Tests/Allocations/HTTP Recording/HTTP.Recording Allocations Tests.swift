@@ -58,12 +58,12 @@
         func `HTTP.Recording clients hold what they answer with`() throws {
             let recording = try Self.recording()
             let client = recording.answering
-            // CEILING: The client holds its closures over the recording: one allocation.
-            Self.record("HTTP.Recording.answering", expected: 1) {
+            // CEILING: An `HTTP.Client` holds its send over the recording and a streaming send over that: two allocations.
+            Self.record("HTTP.Recording.answering", expected: 2) {
                 Benchmark.consume(recording.answering)
             }
-            // CEILING: The client holds its closures over the recording and the client it sends over: two allocations.
-            Self.record("HTTP.Recording.keeping(_:tries:accepting:)", expected: 2) {
+            // CEILING: The send holds the recording and the client it sends over, and the streaming send holds that send: three allocations.
+            Self.record("HTTP.Recording.keeping(_:tries:accepting:)", expected: 3) {
                 Benchmark.consume(recording.keeping(client))
             }
         }
