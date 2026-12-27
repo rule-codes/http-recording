@@ -43,14 +43,11 @@
         @Test
         func `HTTP.Recording.keep(_:) of a first try`() throws {
             let recording = try Self.recording()
-            let exchanges = [Self.exchange("/a"), Self.exchange("/b")]
-            var next = 0
+            var exchanges = (0..<64).map { Self.exchange("/\($0)") }.makeIterator()
             // CEILING: The key, the paths, the answer's frame and the manifest line that are written to disk.
             Self.record("HTTP.Recording.keep(_:)", expected: 18) {
-                do {
-                    try recording.keep(exchanges[next])
-                } catch {}
-                next += 1
+                guard let exchange = exchanges.next() else { return }
+                do { try recording.keep(exchange) } catch {}
             }
         }
 
