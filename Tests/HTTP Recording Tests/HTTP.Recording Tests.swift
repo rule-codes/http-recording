@@ -111,4 +111,19 @@ extension HTTP.Recording.Test {
         #expect(try recording.tries(of: request) == .one)
         #expect(try recording.tries(of: root) == .zero)
     }
+
+    @Test func `a tab in a content type is listed as a space, so the line keeps its cells`() async throws {
+        let recording = try Self.recording()
+        let type = try IETF.RFC.`9110`.Field(name: "Content-Type", value: "text/plain;\tcharset=utf-8")
+        let client = recording.keeping(
+            .answered { _ in
+                IETF.RFC.`9110`.Message.Response(
+                    status: IETF.RFC.`9110`.Status(200),
+                    headers: IETF.RFC.`9110`.Message.Headers([type])
+                )
+            }
+        )
+        _ = try await client.send(Self.request("/c"))
+        #expect(try recording.entries().map { $0.type?.description } == ["text/plain; charset=utf-8"])
+    }
 }
