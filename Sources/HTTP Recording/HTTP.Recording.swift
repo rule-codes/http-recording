@@ -46,7 +46,7 @@ extension HTTP.Recording {
     public func keep(_ exchange: HTTP.Exchange) throws(Error) {
         let key = Self.key(exchange.request)
         let answers = answers()
-        let name = try Self.name(key, try: try Self.tries(of: key, in: answers) + .one)
+        let name = try Self.name(key, try: try Self.tries(of: key, in: answers).add.saturating(.one))
         let manifest = manifest()
         do throws(File.System.Create.Directory.Error) {
             try answers.create.recursive()
@@ -115,7 +115,7 @@ extension HTTP.Recording {
     static func tries(of key: Swift.String, in answers: File.Directory) throws(Error) -> Cardinal {
         var count = Cardinal.zero
         while true {
-            let file = answers[try name(key, try: count + .one)]
+            let file = answers[try name(key, try: count.add.saturating(.one))]
             let exists: Swift.Bool
             do {
                 exists = try file.stat.existing() != nil
@@ -123,7 +123,7 @@ extension HTTP.Recording {
                 throw .read
             }
             guard exists else { return count }
-            count += .one
+            count = count.add.saturating(.one)
         }
     }
 }
@@ -155,7 +155,7 @@ extension HTTP.Recording {
                 } catch {
                     throw .interrupted
                 }
-                count += .one
+                count = count.add.saturating(.one)
                 if accept(request, response) || count >= tries { return response }
             }
         }
