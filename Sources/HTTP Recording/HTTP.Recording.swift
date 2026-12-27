@@ -25,7 +25,7 @@ extension HTTP.Recording {
         let answers = answers()
         let tries = try Self.tries(of: key, in: answers)
         guard tries > .zero else { return nil }
-        let file = answers[try Self.name(key, try: tries)]
+        let file = answers[Self.name(key, try: tries)]
         let bytes: [Byte]
         do throws(File.System.Read.Full.Error) {
             bytes = try file.read.bytes()
@@ -46,7 +46,7 @@ extension HTTP.Recording {
     public func keep(_ exchange: HTTP.Exchange) throws(Error) {
         let key = Self.key(exchange.request)
         let answers = answers()
-        let name = try Self.name(key, try: try Self.tries(of: key, in: answers).add.saturating(.one))
+        let name = Self.name(key, try: try Self.tries(of: key, in: answers).add.saturating(.one))
         let manifest = manifest()
         do throws(File.System.Create.Directory.Error) {
             try answers.create.recursive()
@@ -61,7 +61,7 @@ extension HTTP.Recording {
         }
         let entry = Entry(exchange, file: name)
         do throws(File.System.Write.Append.Error) {
-            try manifest.write.append(entry.line)
+            try manifest.write.append(entry.line.span)
         } catch {
             throw .write
         }
@@ -104,18 +104,14 @@ extension HTTP.Recording {
         return hasher.finalize().hex
     }
 
-    static func name(_ key: Swift.String, try number: Cardinal) throws(Error) -> File.Path.Component {
-        do throws(File.Path.Component.Error) {
-            return try File.Path.Component(key + "." + number.description)
-        } catch {
-            throw .write
-        }
+    static func name(_ key: Swift.String, try number: Cardinal) -> File.Path.Component {
+        File.Path.Component(unchecked: key + "." + number.description)
     }
 
     static func tries(of key: Swift.String, in answers: File.Directory) throws(Error) -> Cardinal {
         var count = Cardinal.zero
         while true {
-            let file = answers[try name(key, try: count.add.saturating(.one))]
+            let file = answers[name(key, try: count.add.saturating(.one))]
             let exists: Swift.Bool
             do {
                 exists = try file.stat.existing() != nil

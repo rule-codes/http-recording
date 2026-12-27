@@ -1,3 +1,4 @@
+import Byte
 public import Cardinal
 public import File_System
 public import HTTP
@@ -24,7 +25,7 @@ extension HTTP.Recording.Entry {
             target: exchange.request.target,
             status: exchange.response.status,
             type: exchange.response.headers[.contentType].first,
-            size: Cardinal(UInt(exchange.response.content?.count ?? 0)),
+            size: Cardinal(UInt(bitPattern: exchange.response.content?.count ?? 0)),
             file: file
         )
     }
@@ -55,18 +56,29 @@ extension HTTP.Recording.Entry {
         )
     }
 
-    var line: Swift.String {
-        let type = Self.cell(type?.description ?? "")
-        let target = Self.cell(Self.reference(target))
-        return "\(status.code)\t\(type)\t\(size)\t\(method)\t\(target)\t\(file)\n"
+    var line: [Byte] {
+        var line: [Byte] = []
+        line.reserveCapacity(256)
+        Self.append(status.code.description, before: 0x09, to: &line)
+        Self.append(type?.description ?? "", before: 0x09, to: &line)
+        Self.append(size.description, before: 0x09, to: &line)
+        Self.append(method.description, before: 0x09, to: &line)
+        Self.append(Self.reference(target), before: 0x09, to: &line)
+        Self.append(file.description, before: 0x0A, to: &line)
+        return line
     }
 
     static func reference(_ target: IETF.RFC.`9110`.Target) -> Swift.String {
         target.reference ?? "*"
     }
 
-    static func cell(_ text: Swift.String) -> Swift.String {
-        guard text.utf8.contains(where: { $0 == 0x09 || $0 == 0x0A || $0 == 0x0D }) else { return text }
-        return Swift.String(text.map { $0 == "\t" || $0 == "\n" || $0 == "\r" ? " " : $0 })
+    static func append(_ cell: Swift.String, before end: UInt8, to line: inout [Byte]) {
+        for byte in cell.utf8 {
+            switch byte {
+            case 0x09, 0x0A, 0x0D: line.append(Byte(bitPattern: 0x20))
+            default: line.append(Byte(bitPattern: byte))
+            }
+        }
+        line.append(Byte(bitPattern: end))
     }
 }
