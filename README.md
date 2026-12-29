@@ -4,12 +4,38 @@ Keep a site's HTTP exchanges on disk once, and answer from them later without th
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/http-recording", branch: "main")`
 - `.product(name: "HTTP Recording", package: "http-recording")`
+
+Module `Async` here has the same name as the one of vapor/core; to use both, write:
+
+`.product(name: "Async", package: "core", moduleAliases: ["Async": "VaporAsync"])`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `HTTP` here has the same name as the one of Zewo/zewo, and no alias is known to build both into one app.
+
+Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
+
+`.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
+
+Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
+Module `XML` here has the same name as the one of apple/swift-mmio, and no alias is known to build both into one app.
 
 ## Products
 
