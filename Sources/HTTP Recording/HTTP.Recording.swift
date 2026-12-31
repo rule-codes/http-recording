@@ -172,3 +172,6 @@ extension HTTP.Recording {
         }
     }
 }
+
+extension HTTP.Recording: Swift.Equatable {}
+extension HTTP.Recording: Swift.Hashable {}
