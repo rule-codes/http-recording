@@ -6,11 +6,12 @@ import HTTP_Client
 import HTTP_Exchange
 import HTTP_Recording
 import IETF_RFC_9110
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
 extension HTTP.Recording {
-    @Suite(.timeLimit(.minutes(1))) struct Test {}
+    @Suite(.hang) struct Test {}
 }
 
 extension HTTP.Recording.Test {
