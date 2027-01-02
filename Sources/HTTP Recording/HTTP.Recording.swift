@@ -76,7 +76,7 @@ extension HTTP.Recording {
             throw .read
         }
         guard let bytes else { return [] }
-        return Swift.String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        return Swift.String(decoding: bytes, as: UTF8.self)
             .split(separator: "\n")
             .compactMap { Entry(line: Swift.String($0)) }
     }

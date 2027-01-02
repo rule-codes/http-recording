@@ -24,7 +24,7 @@ extension HTTP.Recording.Test {
     }
 
     static func text(_ response: IETF.RFC.`9110`.Message.Response<[Byte]>) -> Swift.String? {
-        response.content.map { Swift.String(decoding: $0.map(\.bitPattern), as: UTF8.self) }
+        response.content.map { Swift.String(decoding: $0, as: UTF8.self) }
     }
 
     final class Sent: Sendable {
@@ -43,7 +43,7 @@ extension HTTP.Recording.Test {
             return IETF.RFC.`9110`.Message.Response(
                 status: IETF.RFC.`9110`.Status(status),
                 headers: IETF.RFC.`9110`.Message.Headers([type]),
-                content: Array("answer \(count)".utf8).map(Byte.init(bitPattern:))
+                content: [Byte](utf8: "answer \(count)")
             )
         }
     }
@@ -160,7 +160,7 @@ extension HTTP.Recording.Test {
         try recording.keep(Self.exchange("/a?b=c", method: .post, status: 202))
         let file = try #require(try recording.entries().first).file
         let written = try Self.manifest(recording).read.bytes()
-        #expect(Swift.String(decoding: written.map(\.bitPattern), as: UTF8.self) == "202\t\t0\tPOST\t/a?b=c\t\(file)\n")
+        #expect(Swift.String(decoding: written, as: UTF8.self) == "202\t\t0\tPOST\t/a?b=c\t\(file)\n")
         #expect("\(file)".hasSuffix(".1"))
     }
 
